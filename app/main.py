@@ -11,10 +11,11 @@ def main():
         elif(command[0:4] == "echo"):
             print(command[5:])
         elif(command.startswith("type ")):
-            if(command[5:] in builtins):
-                print(f"{command[5:]} is a shell builtin")
+            sought_command= command[5:]
+            if(sought_command in builtins):
+                print(f"{sought_command} is a shell builtin")
             else:
-                print(f"{command}: command not found")
+                print(f"{sought_command}: command not found")
         else:
             print(f"{command}: command not found")
 
