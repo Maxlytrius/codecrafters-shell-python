@@ -9,7 +9,8 @@ def main():
             return
         elif(command[0:4] == "echo"):
             print(command[5:])
-        print(f"{command}: command not found")
+        else:
+            print(f"{command}: command not found")
 
 
 
