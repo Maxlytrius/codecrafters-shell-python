@@ -1,5 +1,6 @@
 import sys
 
+builtins = {"exit", "echo", "type"}
 
 def main():
     while(True):
@@ -9,6 +10,9 @@ def main():
             return
         elif(command[0:4] == "echo"):
             print(command[5:])
+        elif(command.startswith("type ")):
+            if(command[5:] in builtins):
+                print(f"{command[5:]} is a shell builtin")
         else:
             print(f"{command}: command not found")
 
