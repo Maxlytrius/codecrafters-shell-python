@@ -15,7 +15,7 @@ def main():
             if(sought_command in builtins):
                 print(f"{sought_command} is a shell builtin")
             else:
-                print(f"{sought_command}: command not found")
+                print(f"{sought_command}: not found")
         else:
             print(f"{command}: command not found")
 
