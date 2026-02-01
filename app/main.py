@@ -19,7 +19,6 @@ def main():
             else:
                 command_found = False
                 for path in os.environ["PATH"].split(os.pathsep):
-                    print(path)
                     p = pathlib.Path(path)
                     for entry in p.glob('*'):
                         entry_string = str(entry).split(os.path.sep).pop()
