@@ -45,8 +45,8 @@ def main():
                 command = command_and_args[0]
             (exists, path) = find_executable(command)
             if(exists):
-                run_args =  [str(path)] + command_and_args[1:]
-                subprocess.run(run_args)
+                run_args =  [command] + command_and_args[1:]
+                subprocess.run(run_args, executable=str(path))
             else: print(f"{command}: command not found")
 
 
