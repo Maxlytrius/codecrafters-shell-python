@@ -38,7 +38,7 @@ def main():
                 else: print(f"{sought_command}: not found")
         else:
             command_and_args = re.findall(command_patt, user_input)
-            print(command_and_args)
+            #print(command_and_args)
             if (command_and_args == []):
                 command = user_input
             else:
