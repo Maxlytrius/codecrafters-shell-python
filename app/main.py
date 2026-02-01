@@ -1,38 +1,59 @@
 import sys
 import os
 import pathlib
+import subprocess
+import re
 
 builtins = {"exit", "echo", "type"}
 
+def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
+    command_found = False
+    for path in os.environ["PATH"].split(os.pathsep):
+        p = pathlib.Path(path)
+        for entry in p.glob('*'):
+            entry_string = str(entry).split(os.path.sep).pop()
+            if(entry_string == sought_command):
+                if entry.is_file() and os.access(entry, os.X_OK):
+                    #print(f"{sought_command} is {entry}")
+                    return (True, entry)
+    return (False, None)
+
 def main():
+    command_patt =  r'"[^"]*"|\S+'
     while(True):
         sys.stdout.write("$ ")
-        command = input()
-        if(command == "exit"):
+        user_input = input()
+        if(user_input == "exit"):
             return
-        elif(command[0:4] == "echo"):
-            print(command[5:])
-        elif(command.startswith("type ")):
-            sought_command = command[5:]
+        elif(user_input[0:4] == "echo"):
+            print(user_input[5:])
+        elif(user_input.startswith("type ")):
+            sought_command = user_input[5:]
             if(sought_command in builtins):
                 print(f"{sought_command} is a shell builtin")
             else:
-                command_found = False
-                for path in os.environ["PATH"].split(os.pathsep):
-                    p = pathlib.Path(path)
-                    for entry in p.glob('*'):
-                        entry_string = str(entry).split(os.path.sep).pop()
-                        if(entry_string == sought_command):
-                            if entry.is_file() and os.access(entry, os.X_OK):
-                                print(f"{sought_command} is {entry}")
-                                command_found = True
-                if(command_found):
-                    continue
-                print(f"{sought_command}: not found")
+                (exists, path) = find_executable(sought_command)
+                if(exists):
+                    print(f"{sought_command} is {path}")
+                else: print(f"{sought_command}: not found")
         else:
-            print(f"{command}: command not found")
+            command_and_args = re.findall(command_patt, user_input)
+            print(command_and_args)
+            if (command_and_args == []):
+                command = user_input
+            else:
+                command = command_and_args[0]
+            (exists, path) = find_executable(command)
+            if(exists):
+                run_args =  [str(path)] + command_and_args[1:]
+                subprocess.run(run_args)
+            else: print(f"{command}: command not found")
 
 
 
 if __name__ == "__main__":
     main()
+
+
+
+    
