@@ -4,7 +4,7 @@ import pathlib
 import subprocess
 import re
 
-builtins = {"exit", "echo", "type"}
+builtins = {"exit", "echo", "type", "pwd"}
 
 def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
     command_found = False
@@ -23,7 +23,7 @@ def main():
     while(True):
         sys.stdout.write("$ ")
         user_input = input()
-        if(user_input == "exit"):
+        if(user_input.startswith("exit")):
             return
         elif(user_input[0:4] == "echo"):
             print(user_input[5:])
@@ -36,9 +36,10 @@ def main():
                 if(exists):
                     print(f"{sought_command} is {path}")
                 else: print(f"{sought_command}: not found")
+        elif(user_input.startswith("pwd")):
+             print(os.getcwd())
         else:
             command_and_args = re.findall(command_patt, user_input)
-            #print(command_and_args)
             if (command_and_args == []):
                 command = user_input
             else:
