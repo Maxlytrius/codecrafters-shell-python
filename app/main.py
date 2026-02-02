@@ -4,7 +4,7 @@ import pathlib
 import subprocess
 import re
 
-builtins = {"exit", "echo", "type", "pwd"}
+builtins = {"exit", "echo", "type", "pwd", "cd"}
 
 def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
     command_found = False
@@ -38,6 +38,13 @@ def main():
                 else: print(f"{sought_command}: not found")
         elif(user_input.startswith("pwd")):
              print(os.getcwd())
+        elif(user_input.startswith("cd")):
+            sought_dir = user_input[3:]
+            p = pathlib.Path(sought_dir)
+            if(p.is_dir()):
+                os.chdir(p)
+            else:
+                print(f"cd: {sought_dir}: No such file or directory")
         else:
             command_and_args = re.findall(command_patt, user_input)
             if (command_and_args == []):
