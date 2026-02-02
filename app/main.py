@@ -40,11 +40,15 @@ def main():
              print(os.getcwd())
         elif(user_input.startswith("cd")):
             sought_dir = user_input[3:]
-            p = pathlib.Path(sought_dir)
-            if(p.is_dir()):
+            if(sought_dir == "~"):
+                p = pathlib.Path(os.environ["HOME"])
                 os.chdir(p)
             else:
-                print(f"cd: {sought_dir}: No such file or directory")
+                p = pathlib.Path(sought_dir)
+                if(p.is_dir()):
+                    os.chdir(p)
+                else:
+                    print(f"cd: {sought_dir}: No such file or directory")
         else:
             command_and_args = re.findall(command_patt, user_input)
             if (command_and_args == []):
