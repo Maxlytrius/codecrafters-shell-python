@@ -5,6 +5,9 @@ import subprocess
 import re
 
 builtins = {"exit", "echo", "type", "pwd", "cd"}
+special_chars = {'$'}
+input_pat = r'(\'[^\']*\')|\s*(\s\S+\s?)\s*|(\S+\s?)\s*'
+
 
 def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
     command_found = False
@@ -14,15 +17,34 @@ def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
             entry_string = str(entry).split(os.path.sep).pop()
             if(entry_string == sought_command):
                 if entry.is_file() and os.access(entry, os.X_OK):
-                    #print(f"{sought_command} is {entry}")
                     return (True, entry)
     return (False, None)
+
+
+def parse_input(input: str):
+    command_and_args = [g1 or g2  or g3 for g1, g2, g3 in re.findall(input_pat, input)]
+    real_string = ""
+    for s in command_and_args:
+        if(s[0] == '\'' and s[-1] == '\''):
+            # Add s without single quotes and move on
+            real_string += s[1:-1]
+            continue
+        # 
+        s = s.replace("''", "")
+        for c in s:
+            if c in (special_chars):
+                # TODO Handle special char
+                real_string += c
+            else:
+                real_string += c
+
+    return real_string
 
 def main():
     command_patt =  r'"[^"]*"|\S+'
     while(True):
         sys.stdout.write("$ ")
-        user_input = input()
+        user_input = parse_input(input())
         if(user_input.startswith("exit")):
             return
         elif(user_input[0:4] == "echo"):
