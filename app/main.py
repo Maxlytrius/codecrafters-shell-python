@@ -7,8 +7,8 @@ import re
 builtins = {"exit", "echo", "type", "pwd", "cd"}
 special_chars = {'$'}
 input_pat = r'(\'[^\']*\')|\s*(\s)|\s*(\s\S+\s?)\s*|(\S+\s?)\s*'
-#command_patt =  r'"[^"]*"|\'[^\']*\'|\S+'
-command_patt =  r'\'[^\']*\'|[\S^\']+'
+command_patt =  r'"[^"]*"|\'[^\']*\'|\S+'
+#command_patt =  r'\'[^\']*\'|[\S^\']+'
 
 
 
@@ -82,11 +82,13 @@ def main():
                 command = user_input
             else:
                 command = command_and_args[0]
-            print(user_input)
-            print(command_and_args)
+            # print(user_input)
+            # print(command_and_args)
             (exists, path) = find_executable(command)
             if(exists):
-                run_args =  [command] + command_and_args[1:]
+                args = [s.replace("'","") for s in command_and_args[1:]]
+                #print(args)
+                run_args =  [command] + args
                 subprocess.run(run_args, executable=str(path))
             else: print(f"{command}: command not found")
 
