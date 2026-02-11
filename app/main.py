@@ -7,6 +7,10 @@ import re
 builtins = {"exit", "echo", "type", "pwd", "cd"}
 special_chars = {'$'}
 input_pat = r'(\'[^\']*\')|\s*(\s)|\s*(\s\S+\s?)\s*|(\S+\s?)\s*'
+#command_patt =  r'"[^"]*"|\'[^\']*\'|\S+'
+command_patt =  r'\'[^\']*\'|[\S^\']+'
+
+
 
 
 def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
@@ -26,10 +30,9 @@ def parse_input(input: str):
     real_string = ""
     for s in command_and_args:
         if(s[0] == '\'' and s[-1] == '\''):
-            # Add s without single quotes and move on
-            real_string += s[1:-1]
+            # Add s and move on
+            real_string += s
             continue
-        # 
         s = s.replace("''", "")
         for c in s:
             if c in (special_chars):
@@ -41,14 +44,16 @@ def parse_input(input: str):
     return real_string
 
 def main():
-    command_patt =  r'"[^"]*"|\S+'
     while(True):
         sys.stdout.write("$ ")
-        user_input = parse_input(input())
+        inp = input()
+        user_input = parse_input(inp)
         if(user_input.startswith("exit")):
             return
         elif(user_input[0:4] == "echo"):
-            print(user_input[5:])
+            # Design choise, will also "incorrectly" remove unpaired single quotes
+            echo_user_input = user_input.replace("'", "")
+            print(echo_user_input[5:])
         elif(user_input.startswith("type ")):
             sought_command = user_input[5:]
             if(sought_command in builtins):
@@ -77,6 +82,8 @@ def main():
                 command = user_input
             else:
                 command = command_and_args[0]
+            print(user_input)
+            print(command_and_args)
             (exists, path) = find_executable(command)
             if(exists):
                 run_args =  [command] + command_and_args[1:]
