@@ -6,7 +6,7 @@ import re
 
 builtins = {"exit", "echo", "type", "pwd", "cd"}
 special_chars = {'$'}
-input_pat = r'(\'[^\']*\')|\s*(\s)|\s*(\s\S+\s?)\s*|(\S+\s?)\s*'
+input_pat = r'(\'[^\']*\')|\s*(\s)|(\S+\s?)\s*'
 command_patt =  r'"[^"]*"|\'[^\']*\'|\S+'
 #command_patt =  r'\'[^\']*\'|[\S^\']+'
 
@@ -26,7 +26,7 @@ def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
 
 
 def parse_input(input: str):
-    command_and_args = [g1 or g2  or g3 or g4 for g1, g2, g3, g4 in re.findall(input_pat, input)]
+    command_and_args = [g1 or g2  or g3 for g1, g2, g3  in re.findall(input_pat, input)]
     real_string = ""
     for s in command_and_args:
         if(s[0] == '\'' and s[-1] == '\''):
@@ -42,6 +42,22 @@ def parse_input(input: str):
                 real_string += c
 
     return real_string
+
+def general_command(input):
+    command_and_args = re.findall(command_patt, input)
+    if (command_and_args == []):
+        command = input
+    else:
+        command = command_and_args[0]
+    # print(user_input)
+    # print(command_and_args)
+    (exists, path) = find_executable(command)
+    if(exists):
+        # Could also do this with earlier a capture pattern
+        args = [s.replace("'","") for s in command_and_args[1:]]
+        run_args =  [command] + args
+        subprocess.run(run_args, executable=str(path))
+    else: print(f"{command}: command not found")
 
 def main():
     while(True):
@@ -77,20 +93,8 @@ def main():
                 else:
                     print(f"cd: {sought_dir}: No such file or directory")
         else:
-            command_and_args = re.findall(command_patt, user_input)
-            if (command_and_args == []):
-                command = user_input
-            else:
-                command = command_and_args[0]
-            # print(user_input)
-            # print(command_and_args)
-            (exists, path) = find_executable(command)
-            if(exists):
-                args = [s.replace("'","") for s in command_and_args[1:]]
-                #print(args)
-                run_args =  [command] + args
-                subprocess.run(run_args, executable=str(path))
-            else: print(f"{command}: command not found")
+            general_command(user_input)
+
 
 
 
