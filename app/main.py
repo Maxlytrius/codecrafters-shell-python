@@ -6,7 +6,7 @@ import re
 
 builtins = {"exit", "echo", "type", "pwd", "cd"}
 special_chars = {'$'}
-input_pat = r'(\'[^\']*\')|\s*(\s\S+\s?)\s*|(\S+\s?)\s*'
+input_pat = r'(\'[^\']*\')|\s*(\s)|\s*(\s\S+\s?)\s*|(\S+\s?)\s*'
 
 
 def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
@@ -22,7 +22,7 @@ def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
 
 
 def parse_input(input: str):
-    command_and_args = [g1 or g2  or g3 for g1, g2, g3 in re.findall(input_pat, input)]
+    command_and_args = [g1 or g2  or g3 or g4 for g1, g2, g3, g4 in re.findall(input_pat, input)]
     real_string = ""
     for s in command_and_args:
         if(s[0] == '\'' and s[-1] == '\''):
