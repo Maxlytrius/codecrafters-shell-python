@@ -60,7 +60,8 @@ def general_command(input):
     if(exists):
         # Could also do this earlier with a capture pattern
         args = [s.replace("'","") for s in command_and_args[1:]]
-        args = [s.replace('"','') for s in command_and_args[1:]]
+        args = [s.replace('"','') for s in args]
+        print(args)
         run_args =  [command] + args
         subprocess.run(run_args, executable=str(path))
     else: print(f"{command}: command not found")
@@ -73,8 +74,9 @@ def main():
         if(user_input.startswith("exit")):
             return
         elif(user_input[0:4] == "echo"):
-            # Design choise, will also "incorrectly" remove unpaired single quotes
+            # Design choise, will also "incorrectly" remove unpaired quotes
             echo_user_input = user_input.replace("'", "")
+            echo_user_input = echo_user_input.replace('"', '')
             print(echo_user_input[5:])
         elif(user_input.startswith("type ")):
             sought_command = user_input[5:]
