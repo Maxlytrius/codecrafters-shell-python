@@ -6,7 +6,7 @@ import re
 
 builtins = {"exit", "echo", "type", "pwd", "cd"}
 special_chars = {'$'}
-input_pat = r'(\'[^\']*\')|\s*(\s)|(\S+\s?)\s*'
+input_pat = r'(\'[^\']*\')|(\"[^\"]*\")|\s*(\s)|(\S+\s?)\s*'
 command_patt =  r'"[^"]*"|\'[^\']*\'|\S+'
 #command_patt =  r'\'[^\']*\'|[\S^\']+'
 
@@ -26,14 +26,19 @@ def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
 
 
 def parse_input(input: str):
-    command_and_args = [g1 or g2  or g3 for g1, g2, g3  in re.findall(input_pat, input)]
+    command_and_args = [g1 or g2 or g3 or g4 for g1, g2, g3, g4  in re.findall(input_pat, input)]
     real_string = ""
     for s in command_and_args:
         if(s[0] == '\'' and s[-1] == '\''):
             # Add s and move on
             real_string += s
             continue
+        if(s[0] == '\"' and s[-1] == '\"'):
+            # TODO some special chars are interpreted compared to singlequotes
+            real_string += s
+            continue
         s = s.replace("''", "")
+        s = s.replace('""', '')
         for c in s:
             if c in (special_chars):
                 # TODO Handle special char
@@ -53,7 +58,7 @@ def general_command(input):
     # print(command_and_args)
     (exists, path) = find_executable(command)
     if(exists):
-        # Could also do this with earlier a capture pattern
+        # Could also do this earlier with a capture pattern
         args = [s.replace("'","") for s in command_and_args[1:]]
         run_args =  [command] + args
         subprocess.run(run_args, executable=str(path))
