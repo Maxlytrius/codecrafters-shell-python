@@ -60,6 +60,7 @@ def general_command(input):
     if(exists):
         # Could also do this earlier with a capture pattern
         args = [s.replace("'","") for s in command_and_args[1:]]
+        args = [s.replace('"','"') for s in command_and_args[1:]]
         run_args =  [command] + args
         subprocess.run(run_args, executable=str(path))
     else: print(f"{command}: command not found")
