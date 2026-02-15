@@ -80,7 +80,7 @@ def main():
         sys.stdout.write("$ ")
         inp = input()
         user_input = parse_input(inp)
-        print(user_input)
+        #print(user_input)
         match user_input[0].strip():
             case "exit":
                 return
