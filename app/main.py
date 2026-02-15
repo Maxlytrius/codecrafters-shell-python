@@ -45,20 +45,10 @@ def parse_input(input: str):
                         pass
     return command_and_args
 
-def general_command(input):
-    command_and_args = re.findall(command_patt, input)
-    if (command_and_args == []):
-        command = input
-    else:
-        command = command_and_args[0]
-    # print(user_input)
-    # print(command_and_args)
+def general_command(command, args):
     (exists, path) = find_executable(command)
     if(exists):
-        # Could also do this earlier with a capture pattern
-        args = [s.replace("'","") for s in command_and_args[1:]]
-        args = [s.replace('"','') for s in args]
-        print(args)
+        #print(args)
         run_args =  [command] + args
         subprocess.run(run_args, executable=str(path))
     else: print(f"{command}: command not found")
@@ -81,21 +71,12 @@ def main():
         sys.stdout.write("$ ")
         inp = input()
         user_input = parse_input(inp)
+        command = user_input[0].strip()
         #print(user_input)
-        match user_input[0].strip():
+        match command:
             case "exit":
                 return
             case "echo":
-                # Design choice, will also "incorrectly" remove unpaired quotes
-                #echo_user_input = user_input.replace("'", "")
-                #echo_user_input = echo_user_input.replace('"', '')
-                # print(user_input)
-                # echo_user_input = re.findall(echo_patt, user_input)
-                # print(echo_user_input)
-                # echo_user_input = "".join(echo_user_input)
-                # print(echo_user_input)
-                # print(echo_user_input[5:])
-                #echo(user_input[1:])
                 print("".join(user_input[1:]))
         # TODO refactor
         # elif(user_input.startswith("type ")):
@@ -121,8 +102,8 @@ def main():
         #         else:
         #             print(f"cd: {sought_dir}: No such file or directory")
             case _:
-                    print("what")
-                    #general_command(user_input)
+                    #print("what")
+                    general_command(command, user_input[1:])
 
 
 
