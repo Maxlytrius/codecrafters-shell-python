@@ -27,7 +27,7 @@ def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
 
 def parse_input(input: str):
     command_and_args = [g1 or g2 or g3 or g4 for g1, g2, g3, g4  in re.findall(input_pat, input)]
-    print(command_and_args)
+    #print(command_and_args)
     for i in range(len(command_and_args)):
         match command_and_args[i][0]:
             case "'":
