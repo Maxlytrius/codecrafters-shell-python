@@ -8,11 +8,9 @@ builtins = {"exit", "echo", "type", "pwd", "cd"}
 special_chars = {'$'}
 # 
 # 4: Note that "'hello''world'" should equate to "helloworld", ergo said sting should be matches as one item
-input_pat = r'([\'[^\']*\']+)|(\"[^\"]*\")|(\S+\s?)\s*'
+input_pat = r'([\'[^\']*\']+)|("[^"]*")|\s*(\s)|(\S+\s?)\s*'
 command_patt =  r'"[^"]*"|\'[^\']*\'|\S+'
 echo_patt =  r'[^"\']+'
-#command_patt =  r'\'[^\']*\'|[\S^\']+'
-
 
 
 
@@ -27,11 +25,9 @@ def find_executable(sought_command: str) -> tuple[bool,pathlib.Path]:
                     return (True, entry)
     return (False, None)
 
-
 def parse_input(input: str):
-    command_and_args = [g1 or g2 or g3 for g1, g2, g3  in re.findall(input_pat, input)]
-    real_string = ""
-    #print(command_and_args)
+    command_and_args = [g1 or g2 or g3 or g4 for g1, g2, g3, g4  in re.findall(input_pat, input)]
+    print(command_and_args)
     for i in range(len(command_and_args)):
         match command_and_args[i][0]:
             case "'":
@@ -78,7 +74,7 @@ def main():
             case "exit":
                 return
             case "echo":
-                print(" ".join(user_input[1:]))
+                print("".join(user_input[1:]))
         # TODO refactor
         # elif(user_input.startswith("type ")):
         #     sought_command = user_input[5:]
